@@ -273,8 +273,7 @@ sv_ev_room_subject(const char* const room, const char* const nick, const char* c
 void
 sv_ev_room_history(ProfMessage* message)
 {
-    //if (message->enc == PROF_MSG_ENC_OMEMO) {
-    {
+    if (message->enc == PROF_MSG_ENC_OMEMO) {
         // stanza_id?
         if (message->id) {
             gchar *db_message = log_database_get_message_by_stanza_id(message->from_jid->barejid, message->id);

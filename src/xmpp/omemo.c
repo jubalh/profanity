@@ -354,8 +354,10 @@ out:
     return 1;
 }
 
+/* is_memo is set to true when we found some typical omemo elements.
+ * We use this later so we know this message was OMEMO encrypted even when we maybe cant decrypt it. */
 char*
-omemo_receive_message(xmpp_stanza_t* const stanza, gboolean* trusted)
+omemo_receive_message(xmpp_stanza_t* const stanza, gboolean* trusted, gboolean* is_omemo)
 {
     char* plaintext = NULL;
     const char* type = xmpp_stanza_get_type(stanza);
@@ -364,6 +366,7 @@ omemo_receive_message(xmpp_stanza_t* const stanza, gboolean* trusted)
     unsigned char* payload_raw = NULL;
     char* iv_text = NULL;
     char* payload_text = NULL;
+    *is_omemo = FALSE;
 
     xmpp_stanza_t* encrypted = xmpp_stanza_get_child_by_ns(stanza, STANZA_NS_OMEMO);
     if (!encrypted) {
@@ -443,6 +446,7 @@ skip:
 
     const char* from = xmpp_stanza_get_from(stanza);
 
+    *is_omemo = TRUE;
     plaintext = omemo_on_message_recv(from, sid, iv_raw, iv_len,
                                       keys, payload_raw, payload_len,
                                       g_strcmp0(type, STANZA_TYPE_GROUPCHAT) == 0, trusted);

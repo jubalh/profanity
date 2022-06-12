@@ -1144,8 +1144,9 @@ _handle_groupchat(xmpp_stanza_t* const stanza)
 
     // check omemo encryption
 #ifdef HAVE_OMEMO
-    message->plain = omemo_receive_message(stanza, &message->trusted);
-    if (message->plain != NULL) {
+    gboolean is_omemo = FALSE;
+    message->plain = omemo_receive_message(stanza, &message->trusted, &is_omemo);
+    if (is_omemo) {
         message->enc = PROF_MSG_ENC_OMEMO;
     }
 #endif
@@ -1299,8 +1300,9 @@ _handle_muc_private_message(xmpp_stanza_t* const stanza)
 
     // check omemo encryption
 #ifdef HAVE_OMEMO
-    message->plain = omemo_receive_message(stanza, &message->trusted);
-    if (message->plain != NULL) {
+    gboolean is_omemo = FALSE;
+    message->plain = omemo_receive_message(stanza, &message->trusted, &is_omemo);
+    if (is_omemo) {
         message->enc = PROF_MSG_ENC_OMEMO;
     }
 #endif
@@ -1468,8 +1470,9 @@ _handle_chat(xmpp_stanza_t* const stanza, gboolean is_mam, gboolean is_carbon, c
 
 #ifdef HAVE_OMEMO
     // check omemo encryption
-    message->plain = omemo_receive_message(stanza, &message->trusted);
-    if (message->plain != NULL) {
+    gboolean is_omemo = FALSE;
+    message->plain = omemo_receive_message(stanza, &message->trusted, &is_omemo);
+    if (is_omemo) {
         message->enc = PROF_MSG_ENC_OMEMO;
     }
 #endif
