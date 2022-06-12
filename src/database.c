@@ -235,6 +235,34 @@ log_database_get_previous_chat(const gchar* const contact_barejid)
     return history;
 }
 
+gchar*
+log_database_get_message_by_stanza_id(const gchar* const from, const gchar* const stanza_id)
+{
+    sqlite3_stmt* stmt = NULL;
+    gchar* result = NULL;
+    gchar* query;
+
+    //query = sqlite3_mprintf("SELECT `message` from `ChatLogs` WHERE (`stanza_id` = '%q' AND `from_jid` == '%q' AND `type` = 'muc') LIMIT 1;", stanza_id, from);
+    query = sqlite3_mprintf("SELECT `message` from `ChatLogs` WHERE (`stanza_id` = '%q' AND `type` = 'muc') LIMIT 1;", stanza_id);
+    if (!query) {
+        log_error("log_database_get_message_by_stanza_id(): SQL query. could not allocate memory");
+        return NULL;
+    }
+
+    int rc = sqlite3_prepare_v2(g_chatlog_database, query, -1, &stmt, NULL);
+    if (rc != SQLITE_OK) {
+        log_error("log_database_get_message_by_stanza_id(): unknown SQLite error");
+        return NULL;
+    }
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        result = (gchar*)sqlite3_column_text(stmt, 0);
+    }
+    sqlite3_finalize(stmt);
+    sqlite3_free(query);
+
+    return result;
+}
 static const char*
 _get_message_type_str(prof_msg_type_t type)
 {

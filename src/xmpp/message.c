@@ -61,6 +61,8 @@
 #include "xmpp/form.h"
 #include "xmpp/iq.h"
 
+#include "database.h"
+
 #ifdef HAVE_OMEMO
 #include "xmpp/omemo.h"
 #include "omemo/omemo.h"
@@ -1141,6 +1143,12 @@ _handle_groupchat(xmpp_stanza_t* const stanza)
     }
 
     message->body = xmpp_message_get_body(stanza);
+
+    // stanza_id?
+    if (message->id) {
+        gchar *db_message = log_database_get_message_by_stanza_id(message->from_jid->barejid, message->id);
+        db_message = db_message;
+    }
 
     // check omemo encryption
 #ifdef HAVE_OMEMO
