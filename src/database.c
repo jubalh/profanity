@@ -256,7 +256,7 @@ log_database_get_message_by_stanza_id(const gchar* const from, const gchar* cons
     }
 
     while (sqlite3_step(stmt) == SQLITE_ROW) {
-        result = (gchar*)sqlite3_column_text(stmt, 0);
+        result = g_strdup((gchar*)sqlite3_column_text(stmt, 0));
     }
     sqlite3_finalize(stmt);
     sqlite3_free(query);

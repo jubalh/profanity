@@ -273,6 +273,18 @@ sv_ev_room_subject(const char* const room, const char* const nick, const char* c
 void
 sv_ev_room_history(ProfMessage* message)
 {
+    //if (message->enc == PROF_MSG_ENC_OMEMO) {
+    {
+        // stanza_id?
+        if (message->id) {
+            gchar *db_message = log_database_get_message_by_stanza_id(message->from_jid->barejid, message->id);
+            if (db_message) {
+                free(message->plain);
+                message->plain = db_message;
+            }
+        }
+    }
+
     if (prefs_get_boolean(PREF_NOTIFY_ROOM_OFFLINE)) {
         // check if this message was sent while we were offline.
         // if so, treat it as a new message rather than a history event.
